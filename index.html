@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b2d">
+<title>Christmas Gift World</title>
+<style>
+:root{--green:#123b2d;--green2:#1d6047;--red:#b8323b;--gold:#f4c96b;--cream:#fff8e9;--ink:#20342b}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:var(--cream);background:radial-gradient(ellipse at top,#28674e 0,#123b2d 48%,#071e19 100%);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#f4c96b 1px,transparent 1px);background-size:73px 73px,119px 119px;background-position:0 0,31px 49px;animation:snow 18s linear infinite}
+@keyframes snow{to{background-position:0 500px,31px 549px}}
+header{padding:22px 16px 12px;text-align:center;position:relative}header h1{font-size:clamp(2rem,7vw,3.5rem);margin:4px 0;color:#ffe6a6;text-shadow:0 3px 18px #f4c96b66}header p{margin:0;color:#e8f1e9}
+main{width:min(1050px,94%);margin:0 auto 50px;position:relative}
+.panel{background:#fff8e9;color:var(--ink);border:1px solid #f4c96b88;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 15px 45px #0004}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 20px}
+button,.button{border:0;border-radius:999px;padding:11px 17px;background:var(--red);color:white;font-weight:bold;cursor:pointer;font-size: .95rem}
+button.secondary{background:#245640}button.gold{background:#b17b20;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:12px;border:1px solid #c9d5c9;border-radius:10px;font:inherit;background:white;color:#20342b;margin:6px 0 13px}
+textarea{min-height:110px;resize:vertical}label{font-weight:bold;font-size:.94rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.hidden{display:none!important}.muted{color:#64766a;font-size:.9rem}.center{text-align:center}
+.tree-stage{min-height:360px;border-radius:18px;background:linear-gradient(#123b2d,#174a38);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:20px}
+.tree-stage:after{content:"";position:absolute;bottom:0;left:0;right:0;height:55px;background:linear-gradient(transparent,#071e19)}
+.tree{font-size:clamp(130px,28vw,220px);line-height:1.1;filter:drop-shadow(0 0 16px #f4c96b88);z-index:1}
+.tree-name{font-size:1.35rem;color:#ffe6a6;z-index:1}
+.gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;z-index:2;min-height:48px;margin-top:8px}
+.gift{width:75px;height:70px;border:3px solid #fff7d6;border-radius:7px;position:relative;cursor:pointer;box-shadow:0 5px 12px #0005;display:flex;align-items:center;justify-content:center;font-size:25px}
+.gift:before{content:"";position:absolute;left:30px;top:0;bottom:0;width:10px;background:var(--ribbon);opacity:.95}
+.gift:after{content:"";position:absolute;left:0;right:0;top:25px;height:9px;background:var(--ribbon)}
+.gift span{position:relative;z-index:1;text-shadow:0 1px 3px #000}
+.gift small{position:absolute;bottom:-20px;color:#fff;font:11px Arial;white-space:nowrap}
+.preview{width:105px;height:95px;border:4px solid #fff;border-radius:12px;position:relative;margin:10px auto 22px;box-shadow:0 7px 18px #0003;display:grid;place-items:center;font-size:32px}
+.preview:before{content:"";position:absolute;top:0;bottom:0;width:13px;background:var(--ribbon)}
+.preview:after{content:"";position:absolute;left:0;right:0;top:35px;height:12px;background:var(--ribbon)}
+.preview span{z-index:1}
+.status{padding:10px;border-radius:10px;background:#e7f3e9;color:#245640;margin:10px 0;overflow-wrap:anywhere}
+footer{text-align:center;color:#d5e3d8;padding:20px;font-size:.85rem}
+hr{border:0;border-top:1px solid #d8dfd4;margin:18px 0}
+.small{font-size:.85rem}.danger{color:#a32631}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:2rem">✨ ❄️ 🎄 ❄️ ✨</div>
+  <h1>Christmas Gift World</h1>
+  <p>Every tree has a story. Every gift carries a little love.</p>
+</header>
+<main>
+  <div class="tabs">
+    <button id="homeTab" class="secondary">My Tree</button>
+    <button id="createTab" class="secondary">Create a Tree</button>
+    <button id="sendTab" class="secondary">Send a Gift</button>
+  </div>
+
+  <section id="homeView">
+    <div class="panel">
+      <div class="center">
+        <h2 id="treeHeading">Your Christmas Tree</h2>
+        <p class="muted" id="treeSub">Create your own tree or open a friend's tree link.</p>
+      </div>
+      <div class="tree-stage">
+        <div class="tree" id="treeEmoji">🎄</div>
+        <div class="tree-name" id="treeDisplayName">A Christmas tree waiting for gifts</div>
+        <div class="gifts" id="giftDisplay"></div>
+      </div>
+      <div class="center" style="margin-top:16px">
+        <div id="treeCodeLine" class="muted">No tree selected yet.</div>
+        <button id="shareBtn" class="gold hidden">Copy my tree link</button>
+      </div>
+      <div id="homeMessage" class="muted center" style="margin-top:14px">Create your tree to get started.</div>
+    </div>
+    <div class="panel">
+      <h3>🎁 Your gift collection</h3>
+      <div id="giftList" class="muted">Your received gifts will appear here.</div>
+    </div>
+  </section>
+
+  <section id="createView" class="hidden">
+    <div class="panel">
+      <h2>🎄 Create your Christmas tree</h2>
+      <p class="muted">Your tree starts with no gifts. Share its link so friends can leave presents for you.</p>
+      <label>Your display name</label><input id="ownerName" maxlength="35" placeholder="e.g. Sree">
+      <label>Tree style</label>
+      <select id="treeStyle"><option value="🎄">Classic Christmas tree</option><option value="🌲">Evergreen tree</option><option value="🎄✨">Sparkling Christmas tree</option></select>
+      <label>Tree greeting</label><input id="treeGreeting" maxlength="65" placeholder="Welcome to my Christmas tree!">
+      <button id="createTreeBtn">Create my tree ✨</button>
+      <div id="createStatus" class="small"></div>
+    </div>
+  </section>
+
+  <section id="sendView" class="hidden">
+    <div class="panel">
+      <h2>🎁 Create a gift for a friend</h2>
+      <p class="muted">Enter your friend's Tree Code or open their personal tree link first.</p>
+      <label>Friend's Tree Code</label><input id="recipientCode" maxlength="30" placeholder="e.g. XMAS-A1B2C3">
+      <button id="loadRecipientBtn" class="secondary">Find tree</button>
+      <div id="recipientInfo" class="status hidden"></div>
+      <hr>
+      <div class="grid">
+        <div>
+          <label>Gift box shape</label>
+          <select id="boxShape"><option value="square">Square</option><option value="rectangle">Rectangle</option><option value="round">Round</option><option value="heart">Heart-style</option></select>
+          <label>Wrapping colour</label>
+          <select id="boxColor"><option value="#c62836">Christmas red</option><option value="#176b45">Evergreen</option><option value="#d6a62b">Golden</option><option value="#2356a5">Royal blue</option><option value="#9b4c91">Purple</option><option value="#f2a6b5">Pink</option><option value="#f4eee0">Snow white</option></select>
+          <label>Ribbon colour</label>
+          <select id="ribbonColor"><option value="#f7d36b">Gold</option><option value="#fff8e9">Ivory</option><option value="#c62836">Red</option><option value="#176b45">Green</option><option value="#2356a5">Blue</option><option value="#171717">Black</option></select>
+          <label>Printed design</label>
+          <select id="printDesign"><option value="❄️">Snowflakes</option><option value="⭐">Stars</option><option value="🎅">Santa</option><option value="🦌">Reindeer</option><option value="🎄">Tiny trees</option><option value="❤️">Hearts</option><option value="✨">Golden sparkle</option></select>
+        </div>
+        <div class="center">
+          <label>Live gift preview</label>
+          <div id="boxPreview" class="preview"><span id="previewPrint">❄️</span></div>
+          <p class="muted small">Your chosen wrapping, ribbon and printed design.</p>
+        </div>
+      </div>
+      <label>Your name (optional)</label><input id="senderName" maxlength="35" placeholder="Your name or nickname">
+      <label>Message inside the gift</label><textarea id="giftMessage" maxlength="700" placeholder="Write a lovely Christmas message..."></textarea>
+      <button id="sendGiftBtn">Leave my gift under the tree 🎁</button>
+      <div id="sendStatus" class="small"></div>
+    </div>
+  </section>
+
+  <section id="openGiftView" class="hidden">
+    <div class="panel center">
+      <h2>🎀 A gift for you!</h2>
+      <p class="muted">A friend left something special under your tree.</p>
+      <div id="openedGiftVisual" class="preview"><span>🎁</span></div>
+      <button id="unwrapBtn" class="gold">Unwrap my gift</button>
+      <div id="revealedMessage" class="hidden">
+        <h2>💌 A message for you</h2>
+        <p id="revealedText" style="white-space:pre-wrap;line-height:1.6"></p>
+        <p id="revealedSender" class="muted"></p>
+      </div>
+      <button id="backHomeBtn" class="secondary">Back to my tree</button>
+    </div>
+  </section>
+</main>
+<footer>Made with Christmas magic ✨ · Share kindness, one gift at a time.</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, query, where, onSnapshot, serverTimestamp, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// STEP 1: Paste your Firebase web app configuration below.
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY_HERE",
+  authDomain: "PASTE_PROJECT_ID_HERE.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID_HERE",
+  storageBucket: "PASTE_PROJECT_ID_HERE.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID_HERE",
+  appId: "PASTE_APP_ID_HERE"
+};
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const linkedCode = (params.get("tree") || "").toUpperCase();
+let app, auth, db, currentUser=null, myTree=null, recipientTree=null, activeGift=null, stopGiftListener=null;
+
+function show(view){
+  ["homeView","createView","sendView","openGiftView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));
+  if(view==="homeView") refreshMyTree();
+}
+function setStatus(id,msg,error=false){$(id).textContent=msg;$(id).className=error?"small danger":"small status";}
+function makeCode(){return "XMAS-"+Math.random().toString(36).slice(2,8).toUpperCase();}
+function isConfigured(){return firebaseConfig.apiKey!=="PASTE_API_KEY_HERE" && firebaseConfig.projectId!=="PASTE_PROJECT_ID_HERE";}
+function stylePreview(){
+ const color=$("boxColor").value, ribbon=$("ribbonColor").value, design=$("printDesign").value, shape=$("boxShape").value;
+ const p=$("boxPreview");p.style.background=color;p.style.setProperty("--ribbon",ribbon);p.style.borderRadius=shape==="round"?"50%":shape==="heart"?"35% 35% 45% 45%":shape==="rectangle"?"8px":"10px";p.style.width=shape==="rectangle"?"130px":"105px";$("previewPrint").textContent=design;
+}
+["boxColor","ribbonColor","printDesign","boxShape"].forEach(id=>$(id).addEventListener("change",stylePreview));
+stylePreview();
+
+function renderTree(tree){
+ $("treeHeading").textContent=tree.ownerName+"'s Christmas Tree";
+ $("treeSub").textContent=tree.greeting||"A little place for Christmas surprises.";
+ $("treeEmoji").textContent=tree.treeStyle||"🎄";
+ $("treeDisplayName").textContent=tree.greeting||"A Christmas tree waiting for gifts";
+ $("treeCodeLine").textContent="Tree Code: "+tree.code;
+ $("shareBtn").classList.remove("hidden");
+}
+function renderGiftCards(gifts){
+ $("giftDisplay").innerHTML="";
+ $("giftList").innerHTML="";
+ if(!gifts.length){$("giftList").textContent="No gifts yet. Share your tree link with friends!";return;}
+ gifts.forEach(g=>{
+  const card=document.createElement("div");card.className="gift";card.style.background=g.color||"#c62836";card.style.setProperty("--ribbon",g.ribbon||"#f7d36b");card.title="Open gift";
+  const icon=document.createElement("span");icon.textContent=g.design||"❄️";card.appendChild(icon);
+  const tag=document.createElement("small");tag.textContent="Open";card.appendChild(tag);
+  card.addEventListener("click",()=>openGift(g));$("giftDisplay").appendChild(card);
+  const row=document.createElement("div");row.className="status";row.style.display="flex";row.style.justifyContent="space-between";row.style.alignItems="center";
+  const txt=document.createElement("span");txt.textContent="🎁 Gift from "+(g.senderName||"A friend");const btn=document.createElement("button");btn.textContent="Open";btn.addEventListener("click",()=>openGift(g));row.append(txt,btn);$("giftList").appendChild(row);
+ });
+}
+async function refreshMyTree(){
+ if(!myTree||!db)return;
+ const snap=await getDoc(doc(db,"trees",myTree.code));
+ if(!snap.exists())return;
+ const tree=snap.data();renderTree(tree);
+ const q=query(collection(db,"trees",myTree.code,"gifts"),orderBy("createdAt","desc"));
+ if(stopGiftListener)stopGiftListener();
+ stopGiftListener=onSnapshot(q,s=>renderGiftCards(s.docs.map(d=>({id:d.id,...d.data()}))),err=>{$("giftList").textContent="Could not load gifts: "+err.message;});
+}
+async function loadTreeByCode(code){
+ if(!db)throw new Error("Firebase is not configured yet.");
+ const snap=await getDoc(doc(db,"trees",code));
+ if(!snap.exists())throw new Error("We couldn't find that tree. Check the code and try again.");
+ return {id:snap.id,...snap.data()};
+}
+async function createTree(){
+ if(!currentUser)throw new Error("Please wait for sign-in to finish.");
+ const ownerName=$("ownerName").value.trim();if(!ownerName)throw new Error("Please enter your display name.");
+ let code=makeCode();let tries=0;
+ while((await getDoc(doc(db,"trees",code))).exists() && tries++<5)code=makeCode();
+ const tree={code,ownerUid:currentUser.uid,ownerName,treeStyle:$("treeStyle").value,greeting:$("treeGreeting").value.trim()||"Merry Christmas!",createdAt:serverTimestamp()};
+ await setDoc(doc(db,"trees",code),tree);
+ myTree={code};localStorage.setItem("christmasMyTree",code);renderTree(tree);
+ $("homeMessage").textContent="Your tree is ready! Share your link with friends.";
+ show("homeView");await refreshMyTree();
+}
+async function loadRecipient(){
+ const code=$("recipientCode").value.trim().toUpperCase();if(!code)throw new Error("Enter your friend's Tree Code.");
+ recipientTree=await loadTreeByCode(code);
+ $("recipientInfo").textContent="Found "+recipientTree.ownerName+"'s tree. Your gift will be delivered there!";
+ $("recipientInfo").classList.remove("hidden");
+}
+async function sendGift(){
+ if(!currentUser)throw new Error("Please wait for sign-in to finish.");
+ if(!recipientTree)await loadRecipient();
+ const message=$("giftMessage").value.trim();if(!message)throw new Error("Please write a message inside your gift.");
+ const gift={senderUid:currentUser.uid,senderName:$("senderName").value.trim()||"A friend",message,color:$("boxColor").value,ribbon:$("ribbonColor").value,design:$("printDesign").value,shape:$("boxShape").value,createdAt:serverTimestamp(),opened:false};
+ await addDoc(collection(db,"trees",recipientTree.code,"gifts"),gift);
+ $("giftMessage").value="";setStatus("sendStatus","Your gift has been delivered! Merry Christmas 🎄");
+}
+async function openGift(gift){
+ activeGift=gift;
+ const v=$("openedGiftVisual");v.style.background=gift.color||"#c62836";v.style.setProperty("--ribbon",gift.ribbon||"#f7d36b");v.style.borderRadius=gift.shape==="round"?"50%":gift.shape==="heart"?"35% 35% 45% 45%":gift.shape==="rectangle"?"8px":"10px";$("openedGiftVisual").querySelector("span").textContent=gift.design||"🎁";
+ $("revealedMessage").classList.add("hidden");$("unwrapBtn").classList.remove("hidden");show("openGiftView");
+}
+async function unwrap(){
+ if(!activeGift)return;
+ $("revealedText").textContent=activeGift.message||"A little Christmas surprise for you!";
+ $("revealedSender").textContent="With love, "+(activeGift.senderName||"A friend");
+ $("revealedMessage").classList.remove("hidden");$("unwrapBtn").classList.add("hidden");
+}
+$("homeTab").onclick=()=>show("homeView");$("createTab").onclick=()=>show("createView");$("sendTab").onclick=()=>{show("sendView");if(linkedCode){$("recipientCode").value=linkedCode;loadRecipient().catch(e=>setStatus("sendStatus",e.message,true));}};
+$("createTreeBtn").onclick=()=>createTree().catch(e=>setStatus("createStatus",e.message,true));
+$("loadRecipientBtn").onclick=()=>loadRecipient().then(()=>setStatus("sendStatus","Tree found! Design your gift below.")).catch(e=>setStatus("sendStatus",e.message,true));
+$("sendGiftBtn").onclick=()=>sendGift().catch(e=>setStatus("sendStatus",e.message,true));
+$("unwrapBtn").onclick=unwrap;$("backHomeBtn").onclick=()=>show("homeView");
+$("shareBtn").onclick=async()=>{if(!myTree)return;const url=location.origin+location.pathname+"?tree="+myTree.code;try{await navigator.clipboard.writeText(url);$("homeMessage").textContent="Your sharing link was copied: "+url;}catch{$("homeMessage").textContent="Copy this link: "+url;}};
+if(isConfigured()){
+ try{
+  app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+  signInAnonymously(auth).catch(e=>console.error(e));
+  onAuthStateChanged(auth,async user=>{
+   currentUser=user;if(!user)return;
+   const saved=localStorage.getItem("christmasMyTree");
+   if(saved){try{const tree=await loadTreeByCode(saved);if(tree.ownerUid===user.uid){myTree={code:saved};renderTree(tree);await refreshMyTree();}}catch{}}
+   if(linkedCode){
+    try{const tree=await loadTreeByCode(linkedCode);recipientTree=tree;$("recipientCode").value=linkedCode;$("recipientInfo").textContent="You're sending a gift to "+tree.ownerName+"!";$("recipientInfo").classList.remove("hidden");$("homeMessage").textContent="You're visiting "+tree.ownerName+"'s Christmas tree. Leave a gift for them!";if(!myTree)renderTree(tree);}
+    catch(e){$("homeMessage").textContent=e.message;}
+   }
+  });
+ }catch(e){console.error(e);$("homeMessage").textContent="Firebase setup error: "+e.message;}
+}else{
+ $("homeMessage").innerHTML="⚙️ <b>Setup needed:</b> Add your Firebase web app configuration in index.html, then enable Anonymous Authentication and publish the Firestore rules from the included file.";
+}
+</script>
+</body>
+</html>
