@@ -1,15 +1,34 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function signedIn() {
       return request.auth != null;
     }
 
+    function treeExists(treeCode) {
+      return exists(
+        /databases/$(database)/documents/trees/$(treeCode)
+      );
+    }
+
+    function isTreeOwner(treeCode) {
+      return signedIn()
+        && treeExists(treeCode)
+        && get(
+          /databases/$(database)/documents/trees/$(treeCode)
+        ).data.ownerUid == request.auth.uid;
+    }
+
+    // TREE DOCUMENTS
     match /trees/{treeCode} {
-      // Tree details are public so friends can find the tree using its share code.
+
+      // Anyone with the tree link can view tree details.
       allow read: if true;
 
-      // A tree can only be created for the signed-in anonymous/authenticated owner.
+      // Create a tree for the authenticated owner.
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.code == treeCode
@@ -17,31 +36,86 @@ service cloud.firestore {
         && request.resource.data.ownerName.size() > 0
         && request.resource.data.ownerName.size() <= 35;
 
-      allow update, delete: if signedIn()
-        && resource.data.ownerUid == request.auth.uid
+      // Only the owner can update or delete their tree.
+      allow update, delete: if isTreeOwner(treeCode)
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.code == resource.data.code;
 
-      match /gifts/{giftId} {
-        // Only the owner of the tree can read the gifts and their private messages.
-        allow read: if signedIn()
-          && get(/databases/$(database)/documents/trees/$(treeCode)).data.ownerUid == request.auth.uid;
+      // PUBLIC GIFT APPEARANCES
+      match /publicGifts/{giftId} {
 
-        // Any signed-in visitor can leave a gift, but cannot read other gifts.
+        // Everyone can see the gift boxes.
+        allow read: if true;
+
+        // A public gift must be sent together with
+        // its matching private message.
         allow create: if signedIn()
-          && exists(/databases/$(database)/documents/trees/$(treeCode))
+          && treeExists(treeCode)
+
+          && request.resource.data.keys().hasOnly([
+            'shape',
+            'color',
+            'ribbon',
+            'design',
+            'senderName',
+            'createdAt'
+          ])
+
+          && request.resource.data.shape
+            in ['square', 'rectangle', 'round', 'heart']
+
+          && request.resource.data.color is string
+          && request.resource.data.color.size() <= 30
+
+          && request.resource.data.ribbon is string
+          && request.resource.data.ribbon.size() <= 30
+
+          && request.resource.data.design is string
+          && request.resource.data.design.size() <= 50
+
+          && request.resource.data.senderName is string
+          && request.resource.data.senderName.size() <= 35
+
+          && request.resource.data.createdAt is timestamp
+
+          && existsAfter(
+            /databases/$(database)/documents/trees/$(treeCode)/privateGifts/$(giftId)
+          )
+
+          && getAfter(
+            /databases/$(database)/documents/trees/$(treeCode)/privateGifts/$(giftId)
+          ).data.senderUid == request.auth.uid;
+
+        // Gifts cannot be modified or deleted.
+        allow update, delete: if false;
+      }
+
+      // PRIVATE GIFT MESSAGES
+      match /privateGifts/{giftId} {
+
+        // Only the tree owner can read private messages.
+        allow read: if isTreeOwner(treeCode);
+
+        // A private message must have a matching public gift.
+        allow create: if signedIn()
+          && treeExists(treeCode)
+
+          && request.resource.data.keys().hasOnly([
+            'message',
+            'senderUid'
+          ])
+
           && request.resource.data.senderUid == request.auth.uid
+
           && request.resource.data.message is string
           && request.resource.data.message.size() > 0
           && request.resource.data.message.size() <= 700
-          && request.resource.data.senderName is string
-          && request.resource.data.senderName.size() <= 35
-          && request.resource.data.color is string
-          && request.resource.data.ribbon is string
-          && request.resource.data.design is string
-          && request.resource.data.shape in ['square', 'rectangle', 'round', 'heart'];
 
-        // Gifts are immutable in this starter version: no edits or deletions.
+          && existsAfter(
+            /databases/$(database)/documents/trees/$(treeCode)/publicGifts/$(giftId)
+          );
+
+        // Private messages cannot be modified or deleted.
         allow update, delete: if false;
       }
     }
